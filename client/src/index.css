@@ -1,0 +1,277 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip; /* never scroll sideways */
+    /* Side scrollbar in brand colors */
+    scrollbar-width: thin;
+    scrollbar-color: #f7838f #f3ede3;
+    scroll-padding-top: 96px;
+  }
+  html::-webkit-scrollbar {
+    width: 12px;
+  }
+  html::-webkit-scrollbar-track {
+    background: #f3ede3;
+  }
+  html::-webkit-scrollbar-thumb {
+    background: #f7838f;
+    border-radius: 9999px;
+    border: 3px solid #f3ede3;
+  }
+  html::-webkit-scrollbar-thumb:hover {
+    background: #e46a77;
+  }
+  body {
+    @apply bg-cuncuna-cream font-sans text-cuncuna-gray-dark antialiased;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-semibold text-cuncuna-gray-dark;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: #fdb0b8;
+    color: #4a4a4a;
+  }
+  /* Visible, on-brand focus ring for keyboard navigation */
+  :focus-visible {
+    outline: 3px solid #f7838f;
+    outline-offset: 3px;
+    border-radius: 12px;
+  }
+  /* Navbar: brand blue focus ring, and no grey/red flash when a link is tapped on phones */
+  .nav-link:focus-visible {
+    outline-color: #8dcbea;
+  }
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer components {
+  .container-cuncuna {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-cuncuna-gray-soft;
+  }
+  .text-body {
+    @apply text-base leading-relaxed text-cuncuna-gray-soft sm:text-lg;
+  }
+  .card-organic {
+    border-radius: 2.5rem 1.6rem 2.8rem 1.8rem / 2rem 2.6rem 1.7rem 2.4rem;
+  }
+  .card-organic-2 {
+    border-radius: 1.8rem 2.8rem 1.6rem 2.6rem / 2.6rem 1.8rem 2.6rem 1.9rem;
+  }
+
+  /* Storybook page */
+  .story-page {
+    background-color: #fffdf9;
+    background-image: radial-gradient(rgba(167, 169, 172, 0.12) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .drop-cap::first-letter {
+    @apply float-left mr-3 mt-1 text-6xl font-bold leading-[0.8] text-cuncuna-pink-deep;
+  }
+
+  /* Admin */
+  .admin-input {
+    @apply w-full rounded-xl border border-cuncuna-gray/50 bg-white px-3 py-2 text-sm text-cuncuna-gray-dark outline-none transition focus:border-cuncuna-pink-deep focus:ring-2 focus:ring-cuncuna-pink/50;
+  }
+  .admin-label {
+    @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-cuncuna-gray-soft;
+  }
+  .admin-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .admin-btn-primary {
+    @apply admin-btn bg-cuncuna-pink text-cuncuna-gray-dark hover:bg-cuncuna-pink-deep;
+  }
+  .admin-btn-ghost {
+    @apply admin-btn border border-cuncuna-gray/50 bg-white text-cuncuna-gray-dark hover:border-cuncuna-gray-dark;
+  }
+  .admin-btn-danger {
+    @apply admin-btn bg-cuncuna-pink-dark text-white hover:bg-[#8c2532];
+  }
+}
+
+@layer utilities {
+  /* Soft interactive lift for cards (hover on desktop, press on touch) */
+  .lift {
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+  }
+  /* Only on devices with a real mouse: on phones a tap left cards "stuck" lifted. */
+  @media (hover: hover) and (min-width: 1024px) {
+    .lift:hover {
+      transform: translateY(-6px) scale(1.015);
+      box-shadow: 0 26px 50px -24px rgba(74, 74, 74, 0.38);
+    }
+    .lift:active {
+      transform: translateY(-2px) scale(0.99);
+    }
+  }
+  .clip-blob {
+    -webkit-clip-path: var(--clip);
+    clip-path: var(--clip);
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* SweetAlert2 brand theme */
+.swal-cuncuna {
+  font-family: 'Poppins', sans-serif !important;
+  border-radius: 1.75rem !important;
+  color: #4a4a4a !important;
+  background: #fbf8f3 !important;
+}
+.swal-title {
+  color: #4a4a4a !important;
+  font-weight: 600 !important;
+}
+.swal-btn {
+  border-radius: 9999px;
+  padding: 0.6rem 1.4rem;
+  font-weight: 600;
+  margin: 0 0.35rem;
+  font-size: 0.9rem;
+}
+.swal-btn--confirm {
+  background: #a8323f;
+  color: #fff;
+}
+.swal-btn--cancel {
+  background: #fff;
+  color: #4a4a4a;
+  border: 1px solid #a7a9ac;
+}
+
+/* Custom range input (audio player) */
+.range-cuncuna {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    #f7838f 0%,
+    #f7838f var(--progress, 0%),
+    rgba(167, 169, 172, 0.35) var(--progress, 0%)
+  );
+  cursor: pointer;
+}
+.range-cuncuna::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #f7838f;
+  box-shadow: 0 2px 6px rgba(74, 74, 74, 0.25);
+}
+.range-cuncuna::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #f7838f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Phones: blur behind cards is costly while scrolling (it made the page stutter). */
+@media (max-width: 1023px) {
+  .backdrop-blur,
+  .backdrop-blur-sm,
+  .backdrop-blur-md,
+  .backdrop-blur-lg {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* Phones: blending many big blobs (mix-blend-multiply) forces the whole page to repaint
+   while scrolling — the main cause of stutter. Plain transparency looks almost the same. */
+@media (max-width: 1023px) {
+  .mix-blend-multiply {
+    mix-blend-mode: normal !important;
+  }
+}
+
+/* ── Interactive book: page turning over the spine ─────────────────────────── */
+.book-leaf {
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.book-leaf.turn-forward {
+  animation: book-turn-forward 0.85s cubic-bezier(0.45, 0.05, 0.3, 1) forwards;
+}
+.book-leaf.turn-backward {
+  animation: book-turn-backward 0.85s cubic-bezier(0.45, 0.05, 0.3, 1) forwards;
+}
+.book-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.book-face-back {
+  transform: rotateY(180deg);
+}
+/* Shadow that sweeps over the sheet while it turns */
+.book-leaf .book-shade {
+  animation: book-shade 0.85s ease-in-out forwards;
+}
+@keyframes book-turn-forward {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(-180deg);
+  }
+}
+@keyframes book-turn-backward {
+  from {
+    transform: rotateY(-180deg);
+  }
+  to {
+    transform: rotateY(0deg);
+  }
+}
+@keyframes book-shade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-leaf.turn-forward,
+  .book-leaf.turn-backward,
+  .book-leaf .book-shade {
+    animation-duration: 0.01s;
+  }
+}
