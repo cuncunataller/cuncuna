@@ -1,6 +1,6 @@
 // Cloudinary delivery helpers: f_auto,q_auto + responsive widths via srcset.
 
-const ENV_CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+// Every image is stored with its full Cloudinary URL, so the website doesn't need the cloud name.
 export const RESPONSIVE_WIDTHS = [400, 800, 1200];
 
 function buildTransformation({ width, height, crop = 'fill', gravity = 'auto', format = 'auto', quality = 'auto', extra = [] } = {}) {
@@ -14,18 +14,6 @@ function buildTransformation({ width, height, crop = 'fill', gravity = 'auto', f
     if (crop === 'fill' && gravity) parts.push(`g_${gravity}`);
   }
   return [...parts, ...extra].join(',');
-}
-
-/**
- * Builds a delivery URL from a publicId.
- * @param {string} publicId e.g. "cuncuna/hero/abc123"
- * @param {object} options { width, height, crop, gravity, format, quality, resourceType, cloudName, extension }
- */
-export function getCloudinaryUrl(publicId, options = {}) {
-  const { resourceType = 'image', cloudName = ENV_CLOUD_NAME, extension = '' } = options;
-  if (!publicId || !cloudName) return '';
-  const t = buildTransformation(options);
-  return `https://res.cloudinary.com/${cloudName}/${resourceType}/upload/${t ? `${t}/` : ''}${publicId}${extension}`;
 }
 
 /** Inserts a transformation into an existing Cloudinary delivery URL. */

@@ -60,7 +60,6 @@ En desarrollo, Vite redirige `/api` a `http://localhost:4100`, así que no hace 
 | Variable | Descripción |
 |---|---|
 | `VITE_API_URL` | URL pública de la API, terminada en `/api`. Ej: `https://cuncuna-api.vercel.app/api`. Vacío = proxy local. |
-| `VITE_CLOUDINARY_CLOUD_NAME` | Cloud name. Solo se usa en el helper `getCloudinaryUrl(publicId, options)`. |
 
 ## 4. Cloudinary
 
@@ -124,7 +123,7 @@ Se crean **dos proyectos** en Vercel desde el mismo repositorio.
 ### Frontend (`/client`)
 
 1. New Project → mismo repo → **Root Directory: `client`**. Framework preset: *Vite*.
-2. Variables: `VITE_API_URL=https://<tu-api>.vercel.app/api` y `VITE_CLOUDINARY_CLOUD_NAME`.
+2. Variable: `VITE_API_URL=https://<tu-api>.vercel.app/api` (es la única que necesita la web).
 3. Deploy. `client/vercel.json` hace que las rutas de React Router (`/admin/...`) funcionen y marca `/admin` como `noindex`.
 4. Volvé al proyecto de la API y confirmá que `CLIENT_URL` tenga el dominio final, incluido el dominio propio si usás uno.
 
