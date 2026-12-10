@@ -1,4 +1,5 @@
 import Navbar from '../components/layout/Navbar';
+import FaqStructuredData from '../components/seo/FaqStructuredData';
 import Footer from '../components/layout/Footer';
 import FloatingWhatsApp from '../components/ui/FloatingWhatsApp';
 import ScrollArrows from '../components/ui/ScrollArrows';
@@ -24,6 +25,7 @@ export default function Landing() {
       >
         Saltar al contenido
       </a>
+      <FaqStructuredData />
       <Navbar />
       <main className="relative overflow-x-clip">
         <Hero />

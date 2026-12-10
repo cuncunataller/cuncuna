@@ -70,7 +70,9 @@ function HeroPlaceholder({ phone }) {
       </div>
     </section>
   ) : (
-    <section id="inicio" className="relative h-[100svh] min-h-[560px] bg-cuncuna-cream-deep" aria-busy="true" />
+    <section id="inicio" className="relative pt-[96px] sm:pt-[132px]" aria-busy="true">
+      <div className="aspect-video w-full bg-cuncuna-cream-deep" />
+    </section>
   );
 }
 
@@ -92,7 +94,7 @@ function HeroText({ onPhoto = false }) {
         )}
         {...fade(0.05)}
       >
-        Cuncuna <span className="text-cuncuna-pink">–</span>
+        Cuncuna <span className="text-cuncuna-pink">–</span>{" "}
         <br />
         Play &amp; <Highlight className={onPhoto ? '!text-white' : undefined}>Music</Highlight>
       </motion.h1>
@@ -128,6 +130,12 @@ function Facts({ className }) {
 const smartCrop = (url, w, h) =>
   url.replace('/upload/', `/upload/f_auto,q_auto,c_fill,g_auto,w_${w},h_${h}/`);
 
+/** The whole photo, never cropped (only resized). */
+const wholePhoto = (url, w) => url.replace('/upload/', `/upload/f_auto,q_auto,c_limit,w_${w}/`);
+
+/** width / height of a slide (16:9 if unknown). */
+const ratioOf = (s) => (s.width && s.height ? s.width / s.height : 16 / 9);
+
 function PhotoHero({ slides }) {
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
@@ -143,23 +151,23 @@ function PhotoHero({ slides }) {
     return () => clearTimeout(t);
   }, [reduce, slides.length, active, playVideo]);
 
+  const boxRatio = Math.min(...slides.map(ratioOf));
   const fade = (isActive) =>
     cn('transition-opacity duration-[1500ms] ease-in-out', isActive ? 'opacity-100' : 'pointer-events-none opacity-0');
 
   return (
     <section id="inicio" className="relative pt-[96px] sm:pt-[132px]">
-      <div className="relative min-h-[calc(100svh-96px)] overflow-hidden sm:min-h-[calc(100svh-132px)]">
+      {/* The box takes the shape of the photo, so it is shown WHOLE (never cropped).
+          With several photos, the tallest one sets the shape. */}
+      <div className="relative overflow-hidden bg-cuncuna-cream-deep" style={{ aspectRatio: boxRatio }}>
         {slides.map((s, i) => {
           const isActive = i === active;
           return (
             <div key={s._id} className={cn('absolute inset-0', fade(isActive))} aria-hidden={isActive ? undefined : 'true'}>
-              {/* Full-bleed, no borders. Cloudinary crops to the screen shape with g_auto,
-                  which keeps the people / main subject in frame. */}
               <picture>
-                <source media="(min-width: 1024px)" srcSet={smartCrop(s.still, 1920, 1080)} />
-                <source media="(min-width: 640px)" srcSet={smartCrop(s.still, 1280, 960)} />
+                <source media="(min-width: 1440px)" srcSet={wholePhoto(s.still, 2400)} />
                 <img
-                  src={smartCrop(s.still, 900, 1200)}
+                  src={wholePhoto(s.still, 1600)}
                   alt={isActive ? s.alt || 'Una clase de música en Cuncuna' : ''}
                   loading={i === 0 ? 'eager' : 'lazy'}
                 fetchpriority={i === 0 ? 'high' : 'low'}
@@ -192,7 +200,7 @@ function PhotoHero({ slides }) {
           aria-hidden="true"
         />
 
-        <div className="container-cuncuna relative z-[2] flex min-h-[calc(100svh-96px)] items-end pb-12 pt-16 sm:min-h-[calc(100svh-132px)] sm:pb-16 lg:items-center lg:pb-16">
+        <div className="container-cuncuna absolute inset-0 z-[2] flex items-center py-8">
           <div className="max-w-2xl">
             <HeroText onPhoto />
           </div>
@@ -237,11 +245,12 @@ function MobilePhotoHero({ slides }) {
     return () => clearTimeout(t);
   }, [reduce, slides.length, active, playVideo]);
 
-  // One fixed box for every slide (shape of the first one, between 4:3 and 4:5), so the
-  // page never jumps. Slides are stacked and crossfade with CSS: no blank flash between them.
-  const first = slides[0];
-  const ratio = Math.min(1.25, Math.max(0.75, (first.height || 3) / (first.width || 4)));
-  const h = Math.round(1080 * ratio);
+  // One box for every slide with the shape of the photo (the tallest one if several): the photo
+  // is shown WHOLE and the page never jumps. Slides crossfade with CSS.
+  const boxRatio = Math.min(...slides.map(ratioOf));
+  const h = Math.round(1080 / boxRatio);
+  // Very wide photos are too short for the title on top: then the title goes below the photo.
+  const titleOnPhoto = boxRatio <= 1.5;
   const layer = 'absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out';
 
   return (
@@ -255,7 +264,7 @@ function MobilePhotoHero({ slides }) {
                 <video
                   key={s._id}
                   src={transformUrl(s.url, { width: 1080, crop: 'limit', format: null })}
-                  poster={smartCrop(s.still, 1080, h)}
+                  poster={wholePhoto(s.still, 1080)}
                   autoPlay
                   muted
                   playsInline
@@ -269,7 +278,7 @@ function MobilePhotoHero({ slides }) {
             return (
               <img
                 key={s._id}
-                src={smartCrop(s.still, 1080, h)}
+                src={wholePhoto(s.still, 1080)}
                 alt={on ? s.alt || 'Una clase de música en Cuncuna' : ''}
                 aria-hidden={on ? undefined : 'true'}
                 loading={i === 0 ? 'eager' : 'lazy'}
@@ -279,12 +288,19 @@ function MobilePhotoHero({ slides }) {
             );
           })}
           {/* Title inside the image, like on desktop */}
-          <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/70 via-black/25 to-transparent px-5 pb-5 sm:px-8 sm:pb-8">
-            <div>
-              <HeroText onPhoto />
+          {titleOnPhoto && (
+            <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/70 via-black/25 to-transparent px-5 pb-5 sm:px-8 sm:pb-8">
+              <div>
+                <HeroText onPhoto />
+              </div>
             </div>
-          </div>
+          )}
         </div>
+        {!titleOnPhoto && (
+          <div className="mt-6">
+            <HeroText />
+          </div>
+        )}
 
         {slides.length > 1 && (
           <div className="mt-4 flex justify-center gap-2" role="group" aria-label="Fotos y videos del inicio">

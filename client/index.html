@@ -9,6 +9,13 @@
       content="Cuncuna – Play & Music: estimulación musical y juego consciente para niños de 6 meses a 4 años, acompañados por un adulto, en Tucumán. Música, movimiento, cuentos y vínculo, a su propio ritmo."
     />
     <meta name="theme-color" content="#FBF8F3" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta
+      name="keywords"
+      content="estimulación musical, estimulación temprana, música para bebés, clases de música para niños, juego, primera infancia, Tucumán, Yerba Buena, San Miguel de Tucumán, Batucado"
+    />
+    <!-- Official address of the site (if a custom domain is added, change it here, in og:url and in sitemap.xml/robots.txt) -->
+    <link rel="canonical" href="https://cuncuna-alpha.vercel.app/" />
 
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
@@ -24,14 +31,14 @@
       property="og:description"
       content="Música, juego y vínculo desde los primeros años. Clases para niños de 6 meses a 4 años, acompañados por un adulto."
     />
-    <meta property="og:url" content="https://cuncuna-six.vercel.app/" />
-    <meta property="og:image" content="https://cuncuna-six.vercel.app/og-image.jpg" />
-    <meta property="og:image:secure_url" content="https://cuncuna-six.vercel.app/og-image.jpg" />
+    <meta property="og:url" content="https://cuncuna-alpha.vercel.app/" />
+    <meta property="og:image" content="https://cuncuna-alpha.vercel.app/og-image.jpg" />
+    <meta property="og:image:secure_url" content="https://cuncuna-alpha.vercel.app/og-image.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Logo de Cuncuna – Play &amp; Music" />
-    <meta name="twitter:image" content="https://cuncuna-six.vercel.app/og-image.jpg" />
+    <meta name="twitter:image" content="https://cuncuna-alpha.vercel.app/og-image.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
 
     <!-- Poppins -->
@@ -43,7 +50,34 @@
     />
     <!-- Images are plain (non-CORS) requests: preconnect without crossorigin so it is reused. -->
     <link rel="preconnect" href="https://res.cloudinary.com" />
-    <link rel="preconnect" href="https://cuncuna-api.vercel.app" crossorigin />
+    <link rel="preconnect" href="https://cuncuna-rf7k.vercel.app" crossorigin />
+
+    <!-- Structured data for Google: who Cuncuna is, where, how to contact -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "EducationalOrganization",
+        "@id": "https://cuncuna-alpha.vercel.app/#organizacion",
+        "name": "Cuncuna – Play & Music",
+        "alternateName": "Cuncuna Taller",
+        "description": "Estimulación musical y juego consciente para niños de 6 meses a 4 años, acompañados por un adulto, en Tucumán.",
+        "url": "https://cuncuna-alpha.vercel.app/",
+        "logo": "https://cuncuna-alpha.vercel.app/icon-512.png",
+        "image": "https://cuncuna-alpha.vercel.app/og-image.jpg",
+        "email": "cuncuna.taller@gmail.com",
+        "telephone": "+54 9 381 479-1989",
+        "foundingDate": "2017",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "San Miguel de Tucumán",
+          "addressRegion": "Tucumán",
+          "addressCountry": "AR"
+        },
+        "areaServed": ["San Miguel de Tucumán", "Yerba Buena", "Tucumán"],
+        "audience": { "@type": "PeopleAudience", "suggestedMinAge": 0.5, "suggestedMaxAge": 4 },
+        "sameAs": ["https://www.instagram.com/cuncuna.tuc/"]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
