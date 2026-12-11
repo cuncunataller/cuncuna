@@ -555,3 +555,194 @@ export const RECURSOS_BOOK = {
     },
   ]),
 };
+
+/* ── “Conocé más sobre Cuncuna” (before: a Canva presentation) ─────────────────────────── */
+
+const CONOCE = 'https://res.cloudinary.com/kw99onjb';
+// A photo of the presentation, cut out of its page (Cloudinary crop of the exported page).
+const conocePhoto = (page, crop, alt, ratio, extra = '') => ({
+  type: 'photo',
+  url: `${CONOCE}/image/upload/${crop}${extra}/w_700/cuncuna/materiales/conoce/${page}.jpg`,
+  alt,
+  ratio,
+});
+
+export const CONOCE_BOOK = {
+  id: 'conoce',
+  title: 'Jugar de una manera diferente',
+  subtitle: 'Un espacio para compartir, crear y descubrir juntos desde los primeros años',
+  eyebrow: 'Conocé más sobre Cuncuna',
+  icon: '🐛',
+  color: 'blue',
+  // Original cover of the presentation, shown whole inside a frame (it is horizontal).
+  coverUrl: `${CONOCE}/image/upload/cuncuna/materiales/conoce/p01.jpg`,
+  coverLayout: 'framed',
+  pages: [
+    {
+      id: 'que-es',
+      title: 'Cuncuna, Play & Music',
+      icon: '🎶',
+      color: 'pink',
+      blocks: [
+        { type: 'lead', text: 'Un espacio para compartir, crear y descubrir juntos desde los primeros años.' },
+        { type: 'p', text: 'Cuncuna es un proyecto de estimulación musical y juego consciente para la primera infancia.' },
+        { type: 'phrase', text: 'Trabajamos la música a través de experiencias vivenciales, el cuerpo, el movimiento y el juego, en un entorno cuidado y sensible.' },
+      ],
+    },
+    {
+      id: 'el-juego',
+      title: 'El juego',
+      icon: '🧸',
+      color: 'yellow',
+      blocks: [
+        { type: 'phrase', text: '“El juego es el trabajo de los niños.” — Jean Piaget' },
+        { type: 'p', text: 'Donald Winnicott define al juego como:' },
+        {
+          type: 'note',
+          text: '“Una serie de actividades voluntarias que divierten y se ejecutan sin razón u objetivo específico alguno distinto de distraerse y pasar un rato agradable.”',
+        },
+      ],
+    },
+    {
+      id: 'aprendizaje',
+      title: '¿Cómo lograr un aprendizaje significativo a través del juego?',
+      icon: '🌱',
+      color: 'blue',
+      blocks: [
+        { type: 'chips', items: [['❤️', 'Corazón'], ['💭', 'Cabeza'], ['🤸', 'Cuerpo']] },
+        {
+          type: 'list',
+          items: [
+            'Corazón: generar emociones, para que los niños puedan desarrollar su imaginación.',
+            'Cabeza: expandir la imaginación.',
+            'Cuerpo: incorporar movimiento, que puedan experimentar con distintas partes del cuerpo y el máximo de los sentidos.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'lo-que-sostiene',
+      title: 'Lo que sostiene cada encuentro',
+      icon: '🤝',
+      color: 'pink',
+      blocks: [
+        { type: 'lead', text: 'En el centro, una conexión real entre el niño y su adulto.' },
+        {
+          type: 'chips',
+          items: [
+            ['💗', 'Apego'],
+            ['🔁', 'Rutinas'],
+            ['🧸', 'Juego'],
+            ['🖐️', 'Sentidos'],
+            ['🔎', 'Exploración'],
+            ['💬', 'Comunicación'],
+            ['🫶', 'Vínculo'],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'estructura',
+      title: 'Estructura de una clase Cuncuna',
+      kicker: 'Basada en la metodología Batucado',
+      icon: '🗓️',
+      color: 'yellow',
+      blocks: [
+        conocePhoto('p06', 'c_crop,x_1104,y_550,w_496,h_350', 'Dos bebés jugando con un pandero', 496 / 350),
+        {
+          type: 'steps',
+          items: [
+            'Saludo y rima',
+            'Concepto sonoro y musical: cuento y musicalización',
+            'Música y movimiento',
+            'Danzas y bailes con elementos',
+            'Exploración',
+            'Burbujas y despedida',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'recursos-clase',
+      title: 'Recursos',
+      icon: '🪇',
+      color: 'blue',
+      blocks: [
+        conocePhoto('p07', 'c_crop,x_1104,y_565,w_496,h_335', 'Instrumentos: metalófono, pandero, maracas y sonajero', 496 / 335),
+        {
+          type: 'list',
+          items: [
+            'Cuentos cantados e improvisados: les ponemos sonidos y movimientos al narrarlos.',
+            'Optimizar todo lo que nos rodea: no hace falta comprar demasiado, sino observar lo que brinda el ambiente.',
+            'Inhibición del movimiento.',
+            'Forte, piano y silencio (estatuas).',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'mas-recursos',
+      title: 'Más recursos',
+      icon: '🎤',
+      color: 'pink',
+      blocks: [
+        conocePhoto('p08', 'c_crop,x_0,y_150,w_420,h_520', 'Un nene jugando en el piso de la sala', 420 / 520, '/e_auto_contrast'),
+        {
+          type: 'list',
+          items: [
+            'Silabeos y tarareos simples: creamos canciones.',
+            'Casitas mágicas y uso de pañuelos.',
+            'Rimas en movimiento.',
+            'Canciones que pasan de generación en generación.',
+            'Variedad musical y sonora.',
+          ],
+        },
+      ],
+    },
+    {
+      id: 'rimas-en-movimiento',
+      title: 'Rimas en movimiento',
+      icon: '👐',
+      color: 'yellow',
+      video: { url: `${CONOCE}/video/upload/c_crop,x_396,y_0,w_562,h_720/q_auto/cuncuna/materiales/conoce/rima-video.mp4`, ratio: 562 / 720 },
+      blocks: [
+        { type: 'lead', text: 'Son textos rimados que van acompañados de movimientos de manos o de todo el cuerpo.' },
+        {
+          type: 'p',
+          text: 'Por su composición rítmica y sonora tienen un efecto simultáneo a nivel físico, emocional y mental. Pueden tener diferentes objetivos: algunas son activadoras, otras más relajantes, otras ayudan más a la concentración.',
+        },
+      ],
+    },
+    {
+      id: 'recursos-que-nos-rodean',
+      title: 'Utilizar los recursos que nos rodean',
+      icon: '🏡',
+      color: 'blue',
+      video: { url: `${CONOCE}/video/upload/q_auto/cuncuna/materiales/conoce/recursos-video.mp4`, ratio: 16 / 9 },
+      blocks: [{ type: 'phrase', text: 'No hace falta comprar demasiado: lo que hay en casa también invita a jugar, explorar y sonar.' }],
+    },
+    {
+      id: 'fin-del-juego',
+      title: 'Fin del juego',
+      icon: '🧺',
+      color: 'yellow',
+      blocks: [
+        conocePhoto('p12', 'c_crop,x_0,y_120,w_450,h_560', 'Bloques de madera sobre una alfombra', 450 / 560, '/e_auto_contrast'),
+        { type: 'lead', text: 'El juego termina, según María Catarinau, cuando guardamos y ordenamos el espacio.' },
+        { type: 'p', text: 'Fuente: @rayuelatiemposdejuego' },
+      ],
+    },
+    {
+      id: 'gracias',
+      title: '¡Gracias!',
+      icon: '💗',
+      color: 'pink',
+      variant: 'closing',
+      blocks: [
+        conocePhoto('p13', 'c_crop,x_0,y_0,w_835,h_900', 'Dos nenes tocando tambores y riéndose', 835 / 900),
+        { type: 'phrase', text: 'Cada juego compartido deja huella. Cada canción repetida construye seguridad. Cada pausa acompañada fortalece el vínculo.' },
+        { type: 'cta' },
+      ],
+    },
+  ],
+};

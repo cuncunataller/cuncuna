@@ -125,6 +125,19 @@ function Block({ b, color }) {
           ))}
         </ul>
       );
+    case 'photo':
+      // A photo of the material, whole, in a rounded frame with a white border.
+      return (
+        <figure className="mx-auto w-full max-w-[13rem] -rotate-1 sm:max-w-[14rem] overflow-hidden rounded-[1.5rem] bg-white shadow-soft ring-4 ring-white">
+          <img
+            src={b.url}
+            alt={b.alt || ''}
+            loading="lazy"
+            className="h-full w-full object-cover"
+            style={b.ratio ? { aspectRatio: b.ratio } : undefined}
+          />
+        </figure>
+      );
     case 'signature':
       return <p className="pt-2 text-right text-lg font-semibold italic text-cuncuna-pink-dark">{b.text} 💛</p>;
     case 'cta':
@@ -291,7 +304,11 @@ function Closing({ page, index }) {
       <span className="absolute left-[10%] top-[30%] text-3xl text-cuncuna-pink-deep" aria-hidden="true">♪</span>
       <span className="absolute right-[12%] top-[20%] text-4xl text-cuncuna-gray-dark/60" aria-hidden="true">♫</span>
       <div className="relative z-[1] flex max-w-sm flex-col items-center">
-        <img src={logoSrc(logo)} alt="Cuncuna – Play & Music" className="mb-5 h-28 w-auto object-contain mix-blend-multiply" />
+        <img
+          src={logoSrc(logo)}
+          alt="Cuncuna – Play & Music"
+          className={cn('w-auto object-contain mix-blend-multiply', page.blocks.some((b) => b.type === 'photo') ? 'mb-2 h-16' : 'mb-5 h-28')}
+        />
         <h4 className="text-[clamp(1.8rem,3.4vw,2.6rem)] font-bold leading-[1.1] tracking-tight text-cuncuna-ink">{page.title}</h4>
         <div className="text-left">
           <Blocks blocks={page.blocks} color="pink" />
@@ -304,6 +321,29 @@ function Closing({ page, index }) {
 function Cover({ book }) {
   const logo = useLogo();
   const c = book.color;
+  // Horizontal original cover (a presentation): whole, inside a frame, with the title below.
+  if (book.coverUrl && book.coverLayout === 'framed') {
+    return (
+      <div className={cn('relative flex h-full flex-col items-center justify-center overflow-hidden px-6 py-12 text-center sm:px-10', LIGHT[c])}>
+        <Blob shape={1} color={c} className="absolute -left-20 -top-16 h-72 w-72" opacity={0.95} />
+        <Blob shape={4} color={NEXT[c]} className="absolute -right-16 top-1/3 h-60 w-60" opacity={0.75} />
+        <Blob shape={6} color={NEXT[NEXT[c]]} className="absolute -bottom-24 left-1/4 h-72 w-72" opacity={0.6} />
+        <span className="absolute bottom-[12%] right-[12%] text-4xl text-cuncuna-pink-deep" aria-hidden="true">♫</span>
+        <div className="relative z-[1] w-full max-w-md">
+          <div className="-rotate-2 overflow-hidden rounded-[1.25rem] bg-white p-1.5 shadow-soft">
+            <img
+              src={transformUrl(book.coverUrl, { width: 1000, crop: 'limit' })}
+              alt={`Tapa de “${book.title}”`}
+              className="aspect-video w-full rounded-[1rem] object-cover"
+            />
+          </div>
+          <p className="eyebrow mt-8 justify-center">{book.eyebrow}</p>
+          <h3 className="mt-2 text-[clamp(2rem,4.4vw,3rem)] font-bold leading-[1.05] tracking-tight text-cuncuna-ink">{book.title}</h3>
+          <p className="text-body mx-auto mt-3">{book.subtitle}</p>
+        </div>
+      </div>
+    );
+  }
   // The material's original cover photo, whole, over its own background color.
   if (book.coverUrl) {
     return (

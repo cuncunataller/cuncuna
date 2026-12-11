@@ -1,11 +1,13 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import Blob from '../ui/Blob';
 import Highlight from '../ui/Highlight';
 import WhatsAppButton from '../ui/WhatsAppButton';
 import Button from '../ui/Button';
-import { IllustratedIcon, ExternalIcon } from '../ui/Icons';
+import { IllustratedIcon } from '../ui/Icons';
+import MaterialViewer from '../ui/MaterialViewer';
+import { CONOCE_BOOK } from '../../data/materials';
 import { ABOUT_BLOCKS } from '../../data/about';
-import { SITE } from '../../data/site';
 import { cn } from '../../lib/utils';
 import { STATIC_MOTION } from '../../lib/motion';
 
@@ -56,6 +58,8 @@ function AboutBlock({ block, index }) {
 }
 
 export default function About() {
+  // Button that opened the book (focus goes back to it on close)
+  const [book, setBook] = useState(null);
   return (
     <section id="que-es" className="relative py-24 sm:py-32" aria-labelledby="about-title">
       <Blob shape={6} color="pink" className="absolute -right-24 top-20 h-80 w-80" opacity={0.35} />
@@ -97,12 +101,19 @@ export default function About() {
             <WhatsAppButton messageKey="about" size="lg">
               Reservá una clase para tu peque
             </WhatsAppButton>
-            <Button href={SITE.aboutUrl} external variant="outline" size="lg" icon={<ExternalIcon className="h-4 w-4" />}>
+            <Button variant="outline" size="lg" icon={<span aria-hidden="true">📖</span>} onClick={(e) => setBook(e.currentTarget)}>
               Conocé más sobre Cuncuna
             </Button>
           </div>
         </motion.div>
       </div>
+      {book && (
+        <MaterialViewer
+          material={{ id: CONOCE_BOOK.id, title: 'Conocé más sobre Cuncuna', book: CONOCE_BOOK }}
+          returnFocusTo={book}
+          onClose={() => setBook(null)}
+        />
+      )}
     </section>
   );
 }
