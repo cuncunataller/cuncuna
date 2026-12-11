@@ -1,9 +1,12 @@
 // "Jugar, conectar y crecer": e-book for families, read inside the landing (InteractiveBook).
 // Text provided by Cuncuna: keep it as is.
 
-// Canva embed URLs (shared designs + "?embed"). If one is empty, its block is not shown.
+import { RECURSOS_BOOK, RIMAS_BOOK } from './materials';
+
+// Canva embed URLs (shared designs + "?embed", so Canva's interface doesn't show).
+// If one is empty, its card is not shown.
 export const RIMAS_EMBED_URL = 'https://www.canva.com/design/DAHIFMUcGeY/iNEWXgZmibAriHl4mrOz-w/view?embed';
-export const MATERIAL_EMBED_URL = 'https://www.canva.com/design/DAHCLeZs3qI/fGJmEe4Xxd1MHgQjz7gU-Q/view?embed';
+export const RECURSOS_EMBED_URL = 'https://www.canva.com/design/DAHCLeZs3qI/fGJmEe4Xxd1MHgQjz7gU-Q/view?embed';
 
 export const EBOOK = {
   title: 'Jugar, conectar y crecer',
@@ -16,7 +19,7 @@ export const EBOOK = {
  *  - { type: 'box', title, text } | { type: 'box', title, list: [] }   → highlighted box
  *  - { type: 'phrase', text }                                         → big highlighted phrase
  *  - { type: 'quote', text }                                          → big quote (Winnicott)
- *  - { type: 'embed', id }                                            → Canva material (see EBOOK_EMBEDS)
+ *  - { type: 'materials', ids? }                                     → cards of the materials (see EBOOK_MATERIALS); ids = which ones
  *  - { type: 'cta' }                                                  → “¿Querés más ideas…? Escribinos” (WhatsApp)
  */
 export const EBOOK_PAGES = [
@@ -150,15 +153,15 @@ export const EBOOK_PAGES = [
     color: 'pink',
     blocks: [
       { type: 'p', text: 'Te dejamos materiales y propuestas sencillas para seguir jugando, cantando y conectando en familia.' },
-      { type: 'embed', id: 'rimas' },
+      { type: 'materials', ids: ['rimas'] },
     ],
   },
   {
-    id: 'material',
-    title: 'Material para jugar en casa',
-    icon: '🧺',
+    id: 'en-casa-recursos',
+    title: 'Recursos para conectar',
+    icon: '🤲',
     color: 'blue',
-    blocks: [{ type: 'embed', id: 'material' }],
+    blocks: [{ type: 'materials', ids: ['recursos'] }],
   },
   {
     id: 'mas-ideas',
@@ -169,9 +172,39 @@ export const EBOOK_PAGES = [
   },
 ];
 
-// Materials embedded on the last page (only the ones with a URL are shown).
-export const EBOOK_EMBEDS = [
-  // ratio = width / height of the Canva page (both designs are 512 × 800), so Canva doesn't add black bars.
-  { id: 'rimas', title: 'Rimas en movimiento', text: 'Un recurso para acompañar el desarrollo desde el juego.', url: RIMAS_EMBED_URL, ratio: 512 / 800 },
-  { id: 'material', title: 'Material para jugar en casa', text: '', url: MATERIAL_EMBED_URL, ratio: 512 / 800 },
-].filter((e) => e.url);
+/**
+ * Materials of the last page: shown as cards; “Abrir material” opens them in the viewer (MaterialViewer).
+ * - coverUrl: optional cover image (if empty, a cover of watercolor blobs with an icon)
+ * - accentColor: yellow | pink | blue
+ * - ratio: width / height of the Canva page (both designs are 512 × 800). The viewer's sheet takes
+ *   exactly that shape, so the page is seen whole and Canva doesn't add dark bars around it.
+ * - pages: the pages as images ({ url, width, height }), exported from the design. With them, the material
+ *   opens as a book of the website (page-turn, arrows, dots) instead of Canva's viewer.
+ * Without embedUrl nor pages, the card is not shown.
+ */
+export const EBOOK_MATERIALS = [
+  {
+    id: 'rimas',
+    title: 'Rimas en movimiento',
+    description: 'Rimas para jugar con la voz, el cuerpo y la mirada. Un recurso para acompañar el desarrollo desde el juego.',
+    book: RIMAS_BOOK, // read as a book of the website (src/data/materials.js)
+    embedUrl: RIMAS_EMBED_URL,
+    coverUrl: RIMAS_BOOK.coverUrl,
+    accentColor: 'yellow',
+    icon: '🎶',
+    ratio: 512 / 800,
+    pages: [],
+  },
+  {
+    id: 'recursos',
+    title: 'Recursos para conectar',
+    description: 'Propuestas sencillas de música, movimiento y juego para seguir conectando en familia.',
+    book: RECURSOS_BOOK,
+    embedUrl: RECURSOS_EMBED_URL,
+    coverUrl: RECURSOS_BOOK.coverUrl,
+    accentColor: 'blue',
+    icon: '🤲',
+    ratio: 512 / 800,
+    pages: [],
+  },
+].filter((m) => m.book || m.embedUrl || m.pages?.length);

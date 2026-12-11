@@ -21,13 +21,13 @@ const PAPER = '#FFFDF8';
  *  - toolbar: optional node shown next to the index while the book is open
  *  - label: accessible name
  */
-export default function Flipbook({ cover, pages, titles, aspect, toolbar, closedExtra, label = 'Libro', onOpenChange }) {
+export default function Flipbook({ cover, pages, titles, aspect, toolbar, closedExtra, label = 'Libro', onOpenChange, startOpen = false, autoOpen = false, stickyControls = false }) {
   const reduce = useReducedMotion();
   const spread = useMediaQuery('(min-width: 1024px)');
   const N = pages.length;
   const LAST = spread ? Math.ceil(N / 2) : N; // last position (spreads or pages); 0 = closed
 
-  const [pos, setPos] = useState(0);
+  const [pos, setPos] = useState(startOpen ? 1 : 0); // startOpen: begins on the first pages (e.g. inside the material viewer)
   const [turn, setTurn] = useState(null); // { from, to, dir }
   const [showIndex, setShowIndex] = useState(false);
   const rootRef = useRef(null);
@@ -52,6 +52,17 @@ export default function Flipbook({ cover, pages, titles, aspect, toolbar, closed
     },
     [turn, pos, LAST, reduce]
   );
+  // autoOpen: shows the cover for a moment and opens by itself (e.g. when a material is opened).
+  const [autoDone, setAutoDone] = useState(false);
+  useEffect(() => {
+    if (!autoOpen || autoDone) return undefined;
+    const t = setTimeout(() => {
+      setAutoDone(true);
+      go(1);
+    }, 900);
+    return () => clearTimeout(t);
+  }, [autoOpen, autoDone, go]);
+
   const next = useCallback(() => go(pos < LAST ? pos + 1 : 0), [go, pos, LAST]);
   const prev = useCallback(() => go(pos - 1), [go, pos]);
   const goToPage = (p) => go(spread ? Math.ceil(p / 2) : p); // p: 1..N
@@ -79,7 +90,11 @@ export default function Flipbook({ cover, pages, titles, aspect, toolbar, closed
     const io = new IntersectionObserver(([e]) => (inView.current = e.isIntersecting), { threshold: 0.25 });
     io.observe(el);
     const onKey = (e) => {
+      // Not while a material viewer (or any dialog) is open on top.
       if (!inView.current || /input|textarea|select/i.test(e.target.tagName)) return;
+      // A dialog on top (e.g. the material viewer) only lets the book inside it react.
+      const dialog = document.querySelector('[aria-modal="true"]');
+      if (dialog && !dialog.contains(rootRef.current)) return;
       if (e.key === 'ArrowRight') next();
       if (e.key === 'ArrowLeft') prev();
       if (e.key === 'Escape') setShowIndex(false);
@@ -269,7 +284,13 @@ export default function Flipbook({ cover, pages, titles, aspect, toolbar, closed
 
       {/* Controls */}
       {open && (
-        <div className="mt-7 flex items-center justify-between gap-3">
+        <div
+          className={cn(
+            'mt-7 flex items-center justify-between gap-3',
+            // Inside a scrolling viewer the arrows stay at hand while reading a long page.
+            stickyControls && 'sticky bottom-2 z-20 rounded-full bg-white/95 px-2 py-2 shadow-soft backdrop-blur'
+          )}
+        >
           <button
             type="button"
             onClick={prev}
@@ -282,7 +303,7 @@ export default function Flipbook({ cover, pages, titles, aspect, toolbar, closed
             <p className="text-sm font-semibold" aria-live="polite">
               {progress}
             </p>
-            {N <= 30 && (
+            {N <= 30 && !(stickyControls && !spread) && (
               <div className="flex flex-wrap justify-center gap-1.5">
                 {pages.map((_, i) => (
                   <button

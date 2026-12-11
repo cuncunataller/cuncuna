@@ -275,3 +275,43 @@
     animation-duration: 0.01s;
   }
 }
+
+/* Material viewer: the sheet rises like a page lifted from the table (only a fade with reduced motion) */
+.sheet-in {
+  animation: sheet-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.material-viewer {
+  animation: viewer-fade 0.3s ease-out both;
+}
+@keyframes viewer-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-in {
+    animation-name: viewer-fade;
+  }
+}
+
+/* Material viewer in full screen: cream “table” behind the book, not black */
+.fs-cream:fullscreen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: #fbf8f3;
+}

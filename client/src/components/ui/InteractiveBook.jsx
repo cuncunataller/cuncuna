@@ -4,7 +4,9 @@ import Flipbook from './Flipbook';
 import WhatsAppButton from './WhatsAppButton';
 import { useLogo } from '../../hooks/useMedia';
 import { SITE } from '../../data/site';
-import { EBOOK, EBOOK_EMBEDS, EBOOK_PAGES } from '../../data/ebook';
+import { EBOOK, EBOOK_MATERIALS, EBOOK_PAGES } from '../../data/ebook';
+import MaterialViewer from './MaterialViewer';
+import { transformUrl } from '../../lib/cloudinary';
 import { cn } from '../../lib/utils';
 
 const BG = { yellow: 'bg-cuncuna-yellow-light', pink: 'bg-cuncuna-pink-light', blue: 'bg-cuncuna-blue-light' };
@@ -18,30 +20,78 @@ const logoSrc = (logo) =>
 
 /* ── Content blocks ───────────────────────────────────────────────────────── */
 
-/** A Canva material embedded in the page (same shape as the design: no black bars). */
-function Embed({ id, pageTitle }) {
-  const e = EBOOK_EMBEDS.find((x) => x.id === id);
-  if (!e) return null;
+const ACCENT_BG = { yellow: 'bg-cuncuna-yellow-light', pink: 'bg-cuncuna-pink-light', blue: 'bg-cuncuna-blue-light' };
+const ACCENT = { yellow: 'yellow', pink: 'pink', blue: 'blue' };
+
+/** A material as a little notebook: cover, label, title, description and “Abrir material”. */
+function MaterialCard({ material, index, onOpen, hideTitle, large }) {
+  const color = ACCENT[material.accentColor] || 'yellow';
+  const other = { yellow: 'pink', pink: 'blue', blue: 'yellow' }[color];
   return (
-    <figure className="mx-auto w-full max-w-sm">
-      {(e.title !== pageTitle || e.text) && (
-        <figcaption className="mb-3">
-          {e.title !== pageTitle && <span className="block text-lg font-bold">{e.title}</span>}
-          {e.text && <span className="block text-sm text-cuncuna-gray-dark/75">{e.text}</span>}
-        </figcaption>
+    <article
+      className={cn(
+        'group flex h-full flex-col overflow-hidden shadow-soft transition-transform duration-300 ease-out hover:-translate-y-1.5',
+        index % 2 ? 'card-organic-2 hover:rotate-[1.5deg]' : 'card-organic hover:-rotate-[1.5deg]',
+        ACCENT_BG[color]
       )}
-      <div className="relative w-full overflow-hidden rounded-3xl bg-white shadow-soft" style={{ aspectRatio: e.ratio || 1 / 1.41 }}>
-        {/* Slightly larger than the frame: hides the thin dark line Canva draws on the edges */}
-        <iframe
-          src={e.url}
-          title={e.title}
-          loading="lazy"
-          allow="fullscreen"
-          allowFullScreen
-          className="absolute -left-[3px] -top-[3px] h-[calc(100%+6px)] w-[calc(100%+6px)] max-w-none border-0"
-        />
+    >
+      {/* Cover */}
+      <div className={cn('relative overflow-hidden', large ? 'aspect-[16/10]' : 'aspect-[4/3]')}>
+        {material.coverUrl || material.pages?.[0]?.url ? (
+          <img
+            src={transformUrl(material.coverUrl || material.pages[0].url, { width: 600, crop: 'limit' })}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover object-top"
+          />
+        ) : (
+          <div className="relative h-full w-full" aria-hidden="true">
+            <Blob shape={index + 1} color={color} className="absolute -left-6 -top-8 h-40 w-40" opacity={1} />
+            <Blob shape={index + 4} color={other} className="absolute -right-8 bottom-[-30%] h-36 w-36" opacity={0.85} />
+            <span className={cn('absolute inset-0 flex items-center justify-center', large ? 'text-7xl' : 'text-5xl')}>{material.icon}</span>
+          </div>
+        )}
+        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold shadow-sm">📖 Para leer en casa</span>
       </div>
-    </figure>
+      <div className="flex flex-1 flex-col p-5">
+        {!hideTitle && <h5 className="text-lg font-bold leading-tight text-cuncuna-ink">{material.title}</h5>}
+        <p className="mt-2 text-sm leading-relaxed text-cuncuna-gray-dark/80">{material.description}</p>
+        <div className="mt-auto pt-4">
+          <button
+            type="button"
+            onClick={(e) => onOpen(material, e.currentTarget)}
+            className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-cuncuna-pink px-5 py-2.5 text-sm font-semibold text-cuncuna-gray-dark shadow-bubble transition-[transform,background-color] duration-300 hover:bg-cuncuna-pink-deep active:scale-95"
+          >
+            Abrir material <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** Cards of the materials (all, or only `ids`); each one opens in the full-screen viewer. */
+function Materials({ ids, pageTitle }) {
+  const [open, setOpen] = useState(null); // { material, from }
+  const list = EBOOK_MATERIALS.filter((m) => !ids || ids.includes(m.id));
+  if (!list.length) return null;
+  const single = list.length === 1;
+  return (
+    <>
+      <div className={cn('mt-2 grid gap-5', single ? 'mx-auto max-w-sm' : 'sm:grid-cols-2')}>
+        {list.map((m) => (
+          <MaterialCard
+            key={m.id}
+            material={m}
+            index={EBOOK_MATERIALS.indexOf(m)}
+            large={single}
+            hideTitle={m.title === pageTitle}
+            onOpen={(material, from) => setOpen({ material, from })}
+          />
+        ))}
+      </div>
+      {open && <MaterialViewer material={open.material} returnFocusTo={open.from} onClose={() => setOpen(null)} />}
+    </>
   );
 }
 
@@ -83,10 +133,10 @@ function Blocks({ page }) {
               )}
             </div>
           );
-        if (b.type === 'embed')
+        if (b.type === 'materials')
           return (
             <div key={i} className="ebook-wide">
-              <Embed id={b.id} pageTitle={page.title} />
+              <Materials ids={b.ids} pageTitle={page.title} />
             </div>
           );
         if (b.type === 'cta')
