@@ -10,7 +10,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     {/* reducedMotion="user": Framer Motion respects prefers-reduced-motion globally */}
     <MotionConfig reducedMotion="user">
-      <BrowserRouter>
+      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <App />
       </BrowserRouter>
     </MotionConfig>

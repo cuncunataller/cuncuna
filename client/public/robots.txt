@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-Sitemap: https://cuncuna-alpha.vercel.app/sitemap.xml
+Sitemap: https://cuncuna.com.ar/sitemap.xml

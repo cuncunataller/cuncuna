@@ -60,7 +60,9 @@ function MemberBadges({ member }) {
 
 export default function Team() {
   const { items } = useMedia('team');
-  const team = useTeam();
+  // After visiting the admin the store also holds hidden members: the website shows only visible
+  // ones, and never the same person twice.
+  const team = useTeam().filter((m, i, all) => m.visible !== false && all.findIndex((x) => x.slug === m.slug) === i);
   const FOUNDERS = team.filter((m) => m.founder && !m.former && !m.guest);
   // Ex members stay in the team (at the end), with an “Ex seño” / “Ex integrante” label.
   const TEAM_MEMBERS = [...team.filter((m) => !m.founder && !m.former), ...team.filter((m) => !m.founder && m.former)];
@@ -90,7 +92,7 @@ export default function Team() {
           <div id="equipo-integrantes" className="mt-24 grid scroll-mt-28 gap-14 md:grid-cols-2 md:gap-10">
             {FOUNDERS.map((m, i) => (
               <motion.article
-                key={m.slug}
+                key={m._id || m.slug}
                 className={cn('flex flex-col items-center text-center sm:flex-row sm:items-center sm:text-left md:flex-col md:items-start', i === 1 && 'md:mt-24')}
                 initial={STATIC_MOTION ? false : { opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -114,7 +116,7 @@ export default function Team() {
           <ul className="mt-20 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
             {TEAM_MEMBERS.map((m, i) => (
               <motion.li
-                key={m.slug}
+                key={m._id || m.slug}
                 className={cn(
                   'flex flex-col items-center bg-white/70 p-6 text-center shadow-soft backdrop-blur sm:p-7',
                   i % 2 ? 'card-organic-2' : 'card-organic'

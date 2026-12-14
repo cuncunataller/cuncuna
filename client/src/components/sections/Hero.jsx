@@ -231,6 +231,9 @@ function PhotoHero({ slides }) {
  * Phones/tablets: the featured photo/video is shown WHOLE at its own proportions
  * (it shrinks to fit the screen if needed), with the title over its lower part.
  */
+/** Phones: the hero photo is never wider than 4:3 (wider ones are cropped to it). */
+const PHONE_MAX_RATIO = 4 / 3;
+
 function MobilePhotoHero({ slides }) {
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
@@ -245,13 +248,16 @@ function MobilePhotoHero({ slides }) {
     return () => clearTimeout(t);
   }, [reduce, slides.length, active, playVideo]);
 
-  // One box for every slide with the shape of the photo (the tallest one if several): the photo
-  // is shown WHOLE and the page never jumps. Slides crossfade with CSS.
-  const boxRatio = Math.min(...slides.map(ratioOf));
+  // One box for every slide (the page never jumps; slides crossfade with CSS). It takes the shape
+  // of the photo, but never wider than 4:3: a panoramic photo would be a thin strip on a phone,
+  // so it fills a 4:3 box keeping its center.
+  const boxRatio = Math.min(PHONE_MAX_RATIO, ...slides.map(ratioOf));
   const h = Math.round(1080 / boxRatio);
-  // Very wide photos are too short for the title on top: then the title goes below the photo.
-  const titleOnPhoto = boxRatio <= 1.5;
+  // The title goes on the photo only with vertical photos; otherwise below it, so it doesn't cover the kids.
+  const titleOnPhoto = boxRatio < 1;
   const layer = 'absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-in-out';
+  // Wider photos than the box are cut to it from the center (the sides go); the others are shown whole.
+  const phoneSrc = (url, r) => (r > boxRatio + 0.01 ? url.replace('/upload/', `/upload/f_auto,q_auto,c_fill,g_center,w_1080,h_${h}/`) : wholePhoto(url, 1080));
 
   return (
     <section id="inicio" className="relative pt-[96px] sm:pt-[132px]">
@@ -264,7 +270,7 @@ function MobilePhotoHero({ slides }) {
                 <video
                   key={s._id}
                   src={transformUrl(s.url, { width: 1080, crop: 'limit', format: null })}
-                  poster={wholePhoto(s.still, 1080)}
+                  poster={phoneSrc(s.still, ratioOf(s))}
                   autoPlay
                   muted
                   playsInline
@@ -278,7 +284,7 @@ function MobilePhotoHero({ slides }) {
             return (
               <img
                 key={s._id}
-                src={wholePhoto(s.still, 1080)}
+                src={phoneSrc(s.still, ratioOf(s))}
                 alt={on ? s.alt || 'Una clase de música en Cuncuna' : ''}
                 aria-hidden={on ? undefined : 'true'}
                 loading={i === 0 ? 'eager' : 'lazy'}
